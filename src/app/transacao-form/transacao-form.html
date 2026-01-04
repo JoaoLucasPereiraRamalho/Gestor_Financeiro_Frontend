@@ -1,0 +1,192 @@
+<ng-container *ngIf="isEditMode; else addTitle">
+  <h1 class="text-warning"><i class="bi bi-pencil-square"></i> Editar Transação</h1>
+</ng-container>
+<ng-template #addTitle>
+  <h1 class="text-success"><i class="bi bi-plus-circle"></i> Adicionar Nova Transação</h1>
+</ng-template>
+
+<p class="lead text-muted">Preencha os campos para registrar uma movimentação financeira.</p>
+
+<div class="card shadow-sm border-0 mt-4">
+  <div class="card-body">
+    <form [formGroup]="transacaoForm" (ngSubmit)="onSubmit()">
+      <div *ngIf="nonFieldErrors.length > 0" class="alert alert-danger">
+        <p *ngFor="let error of nonFieldErrors">{{ error }}</p>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="tipo" class="form-label">Tipo</label>
+          <select
+            id="tipo"
+            formControlName="tipo"
+            class="form-select"
+            [class.is-invalid]="
+              transacaoForm.get('tipo')?.invalid &&
+              (transacaoForm.get('tipo')?.dirty || transacaoForm.get('tipo')?.touched)
+            "
+          >
+            <option [ngValue]="null" disabled>Selecione</option>
+            <option *ngFor="let tipo of tiposTransacao" [ngValue]="tipo.value">
+              {{ tipo.label }}
+            </option>
+          </select>
+          <div
+            class="invalid-feedback d-block"
+            *ngIf="
+              transacaoForm.get('tipo')?.hasError('required') &&
+              (transacaoForm.get('tipo')?.dirty || transacaoForm.get('tipo')?.touched)
+            "
+          >
+            O campo Tipo é obrigatório.
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <label for="valor" class="form-label">Valor (R$)</label>
+          <input
+            type="number"
+            id="valor"
+            formControlName="valor"
+            class="form-control"
+            placeholder="Ex: 120.50"
+            step="0.01"
+            [class.is-invalid]="
+              transacaoForm.get('valor')?.invalid &&
+              (transacaoForm.get('valor')?.dirty || transacaoForm.get('valor')?.touched)
+            "
+          />
+          <div class="form-text">Use ponto para separar centavos.</div>
+          <div
+            class="invalid-feedback d-block"
+            *ngIf="
+              transacaoForm.get('valor')?.errors &&
+              (transacaoForm.get('valor')?.dirty || transacaoForm.get('valor')?.touched)
+            "
+          >
+            <div *ngIf="transacaoForm.get('valor')?.hasError('required')">
+              O campo Valor é obrigatório.
+            </div>
+            <div *ngIf="transacaoForm.get('valor')?.hasError('min')">
+              O valor deve ser positivo.
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <label for="conta" class="form-label">Conta</label>
+          <select
+            id="conta"
+            formControlName="conta"
+            class="form-select"
+            [class.is-invalid]="
+              transacaoForm.get('conta')?.invalid &&
+              (transacaoForm.get('conta')?.dirty || transacaoForm.get('conta')?.touched)
+            "
+          >
+            <option [ngValue]="null" disabled>Selecione a conta</option>
+            <option *ngFor="let conta of contasDisponiveis" [ngValue]="conta.id">
+              {{ conta.nome }}
+            </option>
+          </select>
+          <div
+            class="invalid-feedback d-block"
+            *ngIf="
+              transacaoForm.get('conta')?.hasError('required') &&
+              (transacaoForm.get('conta')?.dirty || transacaoForm.get('conta')?.touched)
+            "
+          >
+            O campo Conta é obrigatório.
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <label for="categoria" class="form-label">Categoria</label>
+          <select id="categoria" formControlName="categoria" class="form-select">
+            <option [ngValue]="null">Sem Categoria</option>
+            <option *ngFor="let cat of categoriasDisponiveis" [ngValue]="cat.id">
+              {{ cat.nome }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label for="data" class="form-label">Data</label>
+          <input
+            type="date"
+            id="data"
+            formControlName="data"
+            class="form-control"
+            [class.is-invalid]="
+              transacaoForm.get('data')?.invalid &&
+              (transacaoForm.get('data')?.dirty || transacaoForm.get('data')?.touched)
+            "
+          />
+          <div
+            class="invalid-feedback d-block"
+            *ngIf="
+              transacaoForm.get('data')?.hasError('required') &&
+              (transacaoForm.get('data')?.dirty || transacaoForm.get('data')?.touched)
+            "
+          >
+            O campo Data é obrigatório.
+          </div>
+        </div>
+
+        <div class="col-md-6 d-flex align-items-end">
+          <div class="form-check pb-2">
+            <input
+              type="checkbox"
+              id="efetivada"
+              formControlName="efetivada"
+              class="form-check-input"
+            />
+            <label class="form-check-label" for="efetivada">
+              Efetivada (Esta transação já ocorreu/foi paga?)
+            </label>
+            <div class="form-text">Marque se a transação deve ser contabilizada no saldo.</div>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <label for="descricao" class="form-label">Descrição</label>
+          <textarea
+            id="descricao"
+            formControlName="descricao"
+            class="form-control"
+            rows="3"
+            [class.is-invalid]="
+              transacaoForm.get('descricao')?.invalid &&
+              (transacaoForm.get('descricao')?.dirty || transacaoForm.get('descricao')?.touched)
+            "
+          ></textarea>
+          <div
+            class="invalid-feedback d-block"
+            *ngIf="
+              transacaoForm.get('descricao')?.hasError('required') &&
+              (transacaoForm.get('descricao')?.dirty || transacaoForm.get('descricao')?.touched)
+            "
+          >
+            O campo Descrição é obrigatório.
+          </div>
+        </div>
+
+        <div class="col-12 mt-4">
+          <button
+            type="submit"
+            class="btn btn-primary btn-lg me-2"
+            [disabled]="transacaoForm.invalid"
+          >
+            <ng-container *ngIf="isEditMode; else registerButtonText">
+              <i class="bi bi-save"></i> Salvar Edição
+            </ng-container>
+            <ng-template #registerButtonText>
+              <i class="bi bi-check-circle"></i> Registrar Transação
+            </ng-template>
+          </button>
+          <a [routerLink]="['/extrato-transacoes']" class="btn btn-secondary btn-lg">Cancelar</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

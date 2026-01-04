@@ -1,0 +1,176 @@
+<div *ngIf="isLoading" class="text-center mt-5">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Carregando...</span>
+  </div>
+  <p class="mt-2">Carregando Dashboard...</p>
+</div>
+
+<div *ngIf="errorMessage" class="alert alert-danger mt-5">
+  {{ errorMessage }}
+</div>
+
+<ng-container *ngIf="!isLoading && !errorMessage && dashboardData">
+  <h1 class="text-primary mb-4"><i class="bi bi-graph-up"></i> Resumo do Mês</h1>
+
+  <div class="row g-4 mb-5">
+    <div class="col-md-6 col-lg-3">
+      <div class="card shadow-sm h-100 border-start border-primary border-5">
+        <div class="card-body">
+          <div class="h6 text-uppercase text-muted mb-2">Saldo Geral (Total)</div>
+          <div class="h2 fw-bold text-primary">
+            {{ dashboardData.saldo_total | currency : 'BRL' }}
+          </div>
+          <div class="text-muted small">Saldo atual de todas as contas</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="card shadow-sm h-100 border-start border-success border-5">
+        <div class="card-body">
+          <div class="h6 text-uppercase text-muted mb-2">Receitas (Mês)</div>
+          <div class="h2 fw-bold text-success">
+            {{ dashboardData.receita_mes | currency : 'BRL' }}
+          </div>
+          <div class="text-muted small">Total de entradas no mês atual</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="card shadow-sm h-100 border-start border-danger border-5">
+        <div class="card-body">
+          <div class="h6 text-uppercase text-muted mb-2">Despesas (Mês)</div>
+          <div class="h2 fw-bold text-danger">
+            {{ dashboardData.despesa_mes | currency : 'BRL' }}
+          </div>
+          <div class="text-muted small">Total de saídas no mês atual</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="card shadow-sm h-100 border-start border-warning border-5">
+        <div class="card-body">
+          <div class="h6 text-uppercase text-muted mb-2">Balanço do Mês</div>
+          <div
+            class="h2 fw-bold"
+            [ngClass]="+dashboardData.saldo_mes >= 0 ? 'text-success' : 'text-danger'"
+          >
+            {{ dashboardData.saldo_mes | currency : 'BRL' }}
+          </div>
+          <div class="text-muted small">Resultado líquido deste mês</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="h4 mt-5 mb-4 text-secondary">Análise Detalhada</h2>
+
+  <div class="row g-4 mb-5">
+    <div class="col-lg-6">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-header bg-light">Evolução do Saldo Mensal</div>
+        <div class="card-body">
+          <canvas #balancoChart id="balancoMensalChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-header bg-light">Despesas por Categoria</div>
+        <div class="card-body">
+          <canvas #despesasChart id="despesasCategoriaChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <h2 class="h4 mb-3 text-secondary"><i class="bi bi-wallet2"></i> Saldo por Conta</h2>
+
+      <div class="card shadow-sm border-0">
+        <ul class="list-group list-group-flush">
+          <li
+            class="list-group-item d-flex justify-content-between align-items-center"
+            *ngFor="let conta of dashboardData.contas"
+          >
+            <div>
+              <strong>{{ conta.nome }}</strong>
+              <span class="badge text-bg-info ms-2">{{ conta.tipoDisplay }}</span>
+            </div>
+            <span class="fw-bold text-dark">{{ conta.saldoInicial | currency : 'BRL' }}</span>
+          </li>
+
+          <li
+            class="list-group-item text-center text-muted p-4"
+            *ngIf="dashboardData.contas.length === 0"
+          >
+            <p class="mb-0">
+              Nenhuma conta cadastrada.
+              <a [routerLink]="['/adicionar-conta']">Adicione uma agora!</a>
+            </p>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <h2 class="h4 mb-3 text-secondary">
+        <i class="bi bi-clock-history"></i> Transações Recentes
+      </h2>
+
+      <div class="card shadow-sm border-0">
+        <ng-container *ngIf="dashboardData.extrato_recente.length > 0; else noRecentTransactions">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">Data</th>
+                  <th scope="col">Descrição</th>
+                  <th scope="col" class="text-end">Valor</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let transacao of dashboardData.extrato_recente"
+                  (click)="router.navigate(['/editar-transacao', transacao.id])"
+                  style="cursor: pointer"
+                >
+                  <td>{{ transacao.data | date : 'dd/MM' }}</td>
+                  <td>
+                    {{ transacao.descricao }}
+                    <small class="text-muted d-block">{{ transacao.contaNome }}</small>
+                  </td>
+                  <td
+                    class="text-end fw-bold"
+                    [ngClass]="transacao.tipo === 'RECEITA' ? 'text-success' : 'text-danger'"
+                  >
+                    {{ transacao.tipo === 'DESPESA' ? '-' : '+' }}
+                    {{ transacao.valor | currency : 'BRL' : 'symbol' : '1.2-2' }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer text-end">
+            <a [routerLink]="['/transacoes']" class="btn btn-sm btn-outline-secondary">
+              Ver Extrato Completo <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </ng-container>
+
+        <ng-template #noRecentTransactions>
+          <div class="card-body text-center text-muted p-4">
+            <p class="mb-0">Nenhuma transação recente encontrada.</p>
+            <a [routerLink]="['/adicionar-transacao']" class="btn btn-sm btn-primary mt-2"
+              >Adicionar Primeira Transação</a
+            >
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</ng-container>

@@ -1,0 +1,98 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="text-primary"><i class="bi bi-list-columns"></i> Extrato de Transações</h1>
+  <a [routerLink]="['/nova-transacao']" class="btn btn-success"
+    ><i class="bi bi-plus-circle"></i> Nova Transação</a
+  >
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-body p-0">
+    <ng-container *ngIf="transacoes.length > 0; else noData">
+      <div class="table-responsive">
+        <table class="table table-hover table-striped mb-0">
+          <thead class="table-light">
+            <tr>
+              <th scope="col">Data</th>
+              <th scope="col">Descrição</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Valor</th>
+              <th scope="col">Conta</th>
+              <th scope="col">Categoria</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let transacao of transacoes">
+              <td>{{ transacao.data | date : 'dd/MM/yyyy' }}</td>
+              <td>{{ transacao.descricao }}</td>
+
+              <td>
+                <span
+                  class="badge"
+                  [ngClass]="transacao.tipo === 'RECEITA' ? 'text-bg-success' : 'text-bg-danger'"
+                >
+                  {{ transacao.tipoDisplay }}
+                </span>
+              </td>
+
+              <td
+                class="fw-bold"
+                [ngClass]="transacao.tipo === 'RECEITA' ? 'text-success' : 'text-danger'"
+              >
+                {{ transacao.tipo === 'DESPESA' ? '-' : '+' }}
+                {{ transacao.valor | currency : 'BRL' }}
+              </td>
+
+              <td>{{ transacao.contaNome }}</td>
+              <td>{{ transacao.categoriaNome || '-' }}</td>
+
+              <td>
+                <span
+                  class="badge"
+                  [ngClass]="transacao.efetivada ? 'text-bg-primary' : 'text-bg-warning'"
+                >
+                  {{ transacao.efetivada ? 'Efetivada' : 'Pendente' }}
+                </span>
+              </td>
+
+              <td class="text-end">
+                <a
+                  [routerLink]="['/editar-transacao', transacao.id]"
+                  class="btn btn-sm btn-outline-info me-1"
+                  title="Editar"
+                >
+                  <i class="bi bi-pencil"></i> Editar
+                </a>
+                <button
+                  (click)="excluirTransacao(transacao.id, transacao.descricao)"
+                  class="btn btn-sm btn-outline-danger"
+                  title="Excluir"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+
+    <ng-template #noData>
+      <div class="p-4 text-center text-muted">
+        <p class="lead">Nenhuma transação registrada ainda.</p>
+        <a [routerLink]="['/nova-transacao']" class="btn btn-primary"
+          >Comece adicionando uma transação!</a
+        >
+      </div>
+    </ng-template>
+  </div>
+</div>
+
+<app-pagination
+  *ngIf="isPaginated"
+  [totalPages]="totalPages"
+  [currentPage]="currentPage"
+  (pageChange)="onPageChange($event)"
+>
+</app-pagination>

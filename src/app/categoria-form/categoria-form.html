@@ -1,0 +1,65 @@
+<ng-container *ngIf="isEditMode; else addTitle">
+  <h1 class="text-warning"><i class="bi bi-pencil-square"></i> Editar Categoria</h1>
+</ng-container>
+<ng-template #addTitle>
+  <h1 class="text-success"><i class="bi bi-tags-fill"></i> Adicionar Nova Categoria</h1>
+</ng-template>
+
+<p class="lead text-muted">Preencha o nome da categoria (Ex: Transporte, Salário).</p>
+
+<div class="card shadow-sm border-0 mt-4">
+  <div class="card-body">
+    <form [formGroup]="categoriaForm" (ngSubmit)="onSubmit()">
+      <div *ngIf="nonFieldErrors.length > 0" class="alert alert-danger">
+        <p *ngFor="let error of nonFieldErrors">{{ error }}</p>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="nome" class="form-label">Nome</label>
+          <input
+            type="text"
+            id="nome"
+            formControlName="nome"
+            class="form-control"
+            [class.is-invalid]="
+              categoriaForm.get('nome')?.invalid &&
+              (categoriaForm.get('nome')?.dirty || categoriaForm.get('nome')?.touched)
+            "
+          />
+
+          <div
+            class="invalid-feedback d-block"
+            *ngIf="
+              categoriaForm.get('nome')?.errors &&
+              (categoriaForm.get('nome')?.dirty || categoriaForm.get('nome')?.touched)
+            "
+          >
+            <div *ngIf="categoriaForm.get('nome')?.hasError('required')">
+              O campo Nome é obrigatório.
+            </div>
+            <div *ngIf="categoriaForm.get('nome')?.hasError('maxlength')">
+              O nome não pode ter mais de 100 caracteres.
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 mt-4">
+          <button
+            type="submit"
+            class="btn btn-primary btn-lg me-2"
+            [disabled]="categoriaForm.invalid"
+          >
+            <ng-container *ngIf="isEditMode; else saveButtonText">
+              <i class="bi bi-save"></i> Salvar Edição
+            </ng-container>
+            <ng-template #saveButtonText>
+              <i class="bi bi-check-circle"></i> Cadastrar Categoria
+            </ng-template>
+          </button>
+          <a [routerLink]="['/categorias']" class="btn btn-secondary btn-lg">Cancelar</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

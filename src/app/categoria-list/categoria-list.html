@@ -1,0 +1,53 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="text-primary"><i class="bi bi-tags-fill"></i> Minhas Categorias</h1>
+  <a [routerLink]="['/adicionar-categoria']" class="btn btn-success"
+    ><i class="bi bi-plus-circle"></i> Nova Categoria</a
+  >
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-body p-0">
+    <ng-container *ngIf="categorias.length > 0; else noData">
+      <div class="table-responsive">
+        <table class="table table-hover table-striped mb-0">
+          <thead class="table-light">
+            <tr>
+              <th scope="col">Nome da Categoria</th>
+              <th scope="col" class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let categoria of categorias">
+              <td>{{ categoria.nome }}</td>
+              <td class="text-end">
+                <a
+                  [routerLink]="['/editar-categoria', categoria.id]"
+                  class="btn btn-sm btn-outline-info me-1"
+                  title="Editar"
+                >
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <button
+                  (click)="excluirCategoria(categoria.id, categoria.nome)"
+                  class="btn btn-sm btn-outline-danger"
+                  title="Excluir"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+
+    <ng-template #noData>
+      <div class="p-4 text-center text-muted">
+        <p class="lead">Você ainda não possui nenhuma categoria cadastrada.</p>
+        <a [routerLink]="['/adicionar-categoria']" class="btn btn-primary"
+          >Adicionar Primeira Categoria</a
+        >
+      </div>
+    </ng-template>
+  </div>
+</div>

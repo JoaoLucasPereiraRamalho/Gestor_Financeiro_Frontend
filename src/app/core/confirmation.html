@@ -1,0 +1,39 @@
+<div
+  class="modal fade show"
+  tabindex="-1"
+  style="display: block; background-color: rgba(0, 0, 0, 0.5)"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title">{{ title }}</h5>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          aria-label="Close"
+          (click)="onCancel()"
+        ></button>
+      </div>
+
+      <div class="modal-body">
+        <p>
+          <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>
+          {{ message }}
+        </p>
+
+        <p *ngIf="itemDescription" class="fw-bold text-dark mt-3">Item: "{{ itemDescription }}"</p>
+
+        <div class="alert alert-warning small mt-3">
+          **ATENÇÃO:** Esta ação é irreversível e não pode ser desfeita.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="onCancel()">Cancelar</button>
+        <button type="button" class="btn btn-danger" (click)="onConfirm()">
+          <i class="bi bi-trash"></i> Sim, Confirmar Exclusão
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

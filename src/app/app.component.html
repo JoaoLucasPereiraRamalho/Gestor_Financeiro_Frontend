@@ -1,0 +1,104 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+  <div class="container">
+    <a class="navbar-brand" [routerLink]="['/dashboard']">💰 Gestor Financeiro</a>
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarNav"
+      aria-controls="navbarNav"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <ng-container *ngIf="isLoggedIn">
+          <li class="nav-item">
+            <a class="nav-link" [routerLink]="['/dashboard']" routerLinkActive="active"
+              >Dashboard</a
+            >
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" [routerLink]="['/transacoes']" routerLinkActive="active"
+              >Transações</a
+            >
+          </li>
+
+          <li class="nav-item dropdown">
+            <a
+              class="nav-link dropdown-toggle"
+              href="#"
+              id="gerenciamentoDropdown"
+              role="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              Gerenciar
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="gerenciamentoDropdown">
+              <li><a class="dropdown-item" [routerLink]="['/contas']">Contas</a></li>
+              <li><a class="dropdown-item" [routerLink]="['/categorias']">Categorias</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-item">
+            <a
+              class="btn btn-success btn-sm ms-2"
+              [routerLink]="['/adicionar-transacao']"
+              routerLinkActive="active"
+              ><i class="bi bi-plus-circle"></i> Nova Transação</a
+            >
+          </li>
+        </ng-container>
+      </ul>
+
+      <ul class="navbar-nav">
+        <ng-container *ngIf="isLoggedIn; else loginLink">
+          <li class="nav-item dropdown">
+            <a
+              class="nav-link dropdown-toggle"
+              href="#"
+              id="navbarDropdown"
+              role="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              <i class="bi bi-person-circle"></i> Olá, {{ username }}!
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <a class="dropdown-item" (click)="logout()"
+                  ><i class="bi bi-box-arrow-right"></i> Sair</a
+                >
+              </li>
+            </ul>
+          </li>
+        </ng-container>
+
+        <ng-template #loginLink>
+          <li class="nav-item">
+            <a class="nav-link" [routerLink]="['/login']"
+              ><i class="bi bi-box-arrow-in-right"></i> Entrar</a
+            >
+          </li>
+        </ng-template>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="container mt-4 mb-5">
+  <router-outlet></router-outlet>
+</main>
+<app-confirmation
+  [isOpen]="isModalOpen"
+  [title]="modalTitle"
+  [message]="modalMessage"
+  [itemDescription]="modalItemDescription"
+  (confirm)="onConfirm()"
+  (cancel)="onCancel()"
+>
+</app-confirmation>
